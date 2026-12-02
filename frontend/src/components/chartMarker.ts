@@ -1,6 +1,6 @@
 import type { ChartType, Plugin } from "chart.js";
 
-function toMinutes(hhmm: string): number | null {
+export function toMinutes(hhmm: string): number | null {
   const m = /^(\d{2}):(\d{2})$/.exec(hhmm);
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import CameraTimelapse from "../components/CameraTimelapse";
 
 const INDEX = {
@@ -63,10 +63,27 @@ describe("CameraTimelapse", () => {
     expect(onTimeChange).toHaveBeenLastCalledWith(null);
   });
 
-  it("shows production power for the selected photo", async () => {
+  it("overlays a production legend on the selected photo", async () => {
     mockFetch(true);
-    render(<CameraTimelapse date="2026-11-25" onTimeChange={() => {}} powerAt={t => (t === "16:00" ? 1234 : null)} />);
+    const breakdownAt = (t: string) =>
+      t === "16:00"
+        ? {
+            devices: [
+              { id: "goodwe1", label: "GoodWe", watts: 1234 },
+              { id: "apsystems1", label: "Micro 1", watts: 150 },
+              { id: "apsystems2", label: "Micro 2", watts: null },
+            ],
+            total: 1384,
+          }
+        : null;
+    render(<CameraTimelapse date="2026-11-25" onTimeChange={() => {}} productionAt={breakdownAt} />);
     fireEvent.click(await screen.findByRole("button", { name: /ver evolución/i }));
-    expect(screen.getByText(/1[.,]2 kW|1234 W/)).toBeInTheDocument();
+
+    const legend = screen.getByRole("list", { name: /producción/i });
+    const rows = within(legend).getAllByRole("listitem").map(li => li.textContent);
+    expect(rows).toEqual(["GoodWe1.2 kW", "Micro 1150 W", "Micro 2—", "Total1.4 kW"]);
+
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "0" } });
+    expect(screen.queryByRole("list", { name: /producción/i })).not.toBeInTheDocument();
   });
 });

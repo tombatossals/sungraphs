@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { cameraImageUrl, useCameraIndex } from "../camera";
+import type { ProductionBreakdown } from "../production";
 
 interface Props {
   date: string;
   onTimeChange: (time: string | null) => void;
-  powerAt?: (time: string) => number | null;
+  productionAt?: (time: string) => ProductionBreakdown | null;
 }
 
 function formatWatts(value: number): string {
@@ -14,7 +15,7 @@ function formatWatts(value: number): string {
 const FRAME_MS = 250;
 
 // Montar con key={date}: al cambiar de día se reinicia el visor.
-export default function CameraTimelapse({ date, onTimeChange, powerAt }: Props) {
+export default function CameraTimelapse({ date, onTimeChange, productionAt }: Props) {
   const index = useCameraIndex(date);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(0);
@@ -46,7 +47,7 @@ export default function CameraTimelapse({ date, onTimeChange, powerAt }: Props) 
 
   const latest = images[last];
   const current = images[Math.min(pos, last)];
-  const power = powerAt?.(current.time) ?? null;
+  const production = productionAt?.(current.time) ?? null;
 
   const select = (i: number) => {
     setPos(i);
@@ -90,21 +91,35 @@ export default function CameraTimelapse({ date, onTimeChange, powerAt }: Props) 
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold" style={{ color: "var(--text-h)" }}>
           Cámara · {current.time}
-          {power !== null && (
-            <span className="ml-2 font-normal" style={{ color: "var(--text-soft)" }}>
-              · {formatWatts(power)}
-            </span>
-          )}
         </h3>
         <button type="button" onClick={close} aria-label="Cerrar" className="px-2 text-sm" style={{ color: "var(--text-soft)" }}>
           ✕
         </button>
       </div>
-      <img
-        src={cameraImageUrl(date, current.file)}
-        alt={`Placas a las ${current.time}`}
-        className="w-full rounded"
-      />
+      <div className="relative">
+        <img
+          src={cameraImageUrl(date, current.file)}
+          alt={`Placas a las ${current.time}`}
+          className="w-full rounded"
+        />
+        {production && (
+          <ul
+            aria-label="Producción en el momento de la foto"
+            className="absolute right-2 top-2 rounded-md bg-black/60 px-2.5 py-1.5 text-xs text-white tabular-nums shadow backdrop-blur-sm"
+          >
+            {production.devices.map(d => (
+              <li key={d.id} className="flex justify-between gap-4">
+                <span className="opacity-80">{d.label}</span>
+                <span>{d.watts === null ? "—" : formatWatts(d.watts)}</span>
+              </li>
+            ))}
+            <li className="mt-0.5 flex justify-between gap-4 border-t border-white/30 pt-0.5 font-semibold">
+              <span>Total</span>
+              <span>{formatWatts(production.total)}</span>
+            </li>
+          </ul>
+        )}
+      </div>
       <div className="mt-2 flex items-center gap-3 text-xs" style={{ color: "var(--text-soft)" }}>
         <button
           type="button"
