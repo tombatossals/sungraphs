@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "generated_at": "2026-12-05T07:01:01.021716+00:00",
+  "generated_at": "2026-12-05T07:10:10.466652+00:00",
   "metadata": {
     "devices": [
       {
@@ -495,6 +495,15 @@
           "total_w": 0,
           "status": 0,
           "sems_time": "2026-12-04T18:04:00"
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "p1": 0.0,
+          "p2": 0.0,
+          "total_w": 0,
+          "temperature": 2.8,
+          "status": 3,
+          "sems_time": "2026-12-04T18:04:00"
         }
       }
     },
@@ -697,6 +706,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 1226
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 442
         }
       }
     },
@@ -899,6 +912,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 1223.2
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 435.4
         }
       }
     },
@@ -1196,6 +1213,12 @@
         },
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
+          "error": true,
+          "error_type": "KeyError",
+          "error_message": "'Missing Victron sample shelly-pro-3em-l1'"
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
           "error": true,
           "error_type": "KeyError",
           "error_message": "'Missing Victron sample shelly-pro-3em-l1'"
@@ -1499,6 +1522,12 @@
           "error": true,
           "error_type": "KeyError",
           "error_message": "'Missing Victron sample shelly-pro-3em-l2'"
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "error": true,
+          "error_type": "KeyError",
+          "error_message": "'Missing Victron sample shelly-pro-3em-l2'"
         }
       }
     },
@@ -1799,6 +1828,12 @@
           "error": true,
           "error_type": "KeyError",
           "error_message": "'Missing Victron sample shelly-pro-3em-l3'"
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "error": true,
+          "error_type": "KeyError",
+          "error_message": "'Missing Victron sample shelly-pro-3em-l3'"
         }
       }
     },
@@ -2001,6 +2036,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 2.2
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 2.4
         }
       }
     },
@@ -2202,6 +2241,10 @@
         },
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
+          "value": 0
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
           "value": 0
         }
       }
@@ -2405,6 +2448,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 49.45
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 49.45
         }
       }
     },
@@ -2606,6 +2653,10 @@
         },
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
+          "value": 0.0
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
           "value": 0.0
         }
       }
@@ -2809,6 +2860,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 40.0
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 40.0
         }
       }
     },
@@ -3011,12 +3066,19 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 15.2
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 15.1
         }
       }
     },
     "apsystems1": {
       "date": "05/12/2026",
-      "totals": {},
+      "totals": {
+        "p1": 0.01,
+        "p2": 0.0
+      },
       "intervals": {
         "1796425200": {
           "iso_time": "2026-12-05T00:00:00",
@@ -3310,13 +3372,19 @@
           "iso_time": "2026-12-05T08:00:00",
           "error": true,
           "error_type": "TimeoutError"
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "p1": 0.0,
+          "p2": 0.0,
+          "total_w": 0.0
         }
       }
     },
     "apsystems2": {
       "date": "05/12/2026",
       "totals": {
-        "p1": 0.0,
+        "p1": 0.01,
         "p2": 0.0
       },
       "intervals": {
@@ -3613,12 +3681,21 @@
           "p1": 0.0,
           "p2": 0.0,
           "total_w": 0.0
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "p1": 0.0,
+          "p2": 0.0,
+          "total_w": 0.0
         }
       }
     },
     "apsystems3": {
       "date": "05/12/2026",
-      "totals": {},
+      "totals": {
+        "p1": 0.0,
+        "p2": 0.0
+      },
       "intervals": {
         "1796425200": {
           "iso_time": "2026-12-05T00:00:00",
@@ -3913,6 +3990,12 @@
           "error": true,
           "error_type": "ClientConnectorError",
           "error_message": "Cannot connect to host 192.168.5.43:8050 ssl:default [Connect call failed ('192.168.5.43', 8050)]"
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "p1": 0.0,
+          "p2": 0.0,
+          "total_w": 0.0
         }
       }
     },
@@ -4115,6 +4198,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 349.4
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 395.2
         }
       }
     },
@@ -4317,6 +4404,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 21.8
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 20.6
         }
       }
     },
@@ -4519,6 +4610,10 @@
         "1796454000": {
           "iso_time": "2026-12-05T08:00:00",
           "value": 16.7
+        },
+        "1796454600": {
+          "iso_time": "2026-12-05T08:10:00",
+          "value": 16.5
         }
       }
     }
