@@ -3,6 +3,7 @@ import type { DailyData } from "../types";
 import {
   compassPoint,
   dailyRain,
+  formatLuxTick,
   hasMeteo,
   meteoSeries,
   meteoSnapshot,
@@ -133,5 +134,17 @@ describe("meteoSnapshot", () => {
 
   it("is null without meteo data", () => {
     expect(meteoSnapshot({}, null)).toBeNull();
+  });
+});
+
+describe("formatLuxTick", () => {
+  it("keeps low light readable instead of repeating 0k", () => {
+    expect([0, 200, 400, 600].map(formatLuxTick)).toEqual(["0", "200", "400", "600"]);
+  });
+
+  it("uses one decimal between 1k and 10k and none above", () => {
+    expect(formatLuxTick(1500)).toBe("1,5k");
+    expect(formatLuxTick(2000)).toBe("2k");
+    expect(formatLuxTick(25000)).toBe("25k");
   });
 });

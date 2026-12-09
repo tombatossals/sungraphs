@@ -13,7 +13,7 @@ import {
 import type { DailyData, Interval, SolarMetadata } from "../types";
 import { createLineChartOptions } from "./chartTheme";
 import { nearestLabelIndex, timeMarkerPlugin } from "./chartMarker";
-import { hasMeteo, meteoSeries } from "../meteo";
+import { formatLuxTick, hasMeteo, meteoSeries } from "../meteo";
 
 ChartJS.register(
   CategoryScale,
@@ -264,7 +264,7 @@ function createOptions(title: string, markerIndex = -1, overlays: Overlay[] = []
           padding: 6,
           font: { size: 10 },
           callback(value: string | number) {
-            return overlay.unit === "lux" ? `${Math.round(Number(value) / 1000)}k` : `${value}°`;
+            return overlay.unit === "lux" ? formatLuxTick(Number(value)) : `${value}°`;
           },
         },
       }])),

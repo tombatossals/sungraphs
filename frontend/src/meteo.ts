@@ -125,3 +125,11 @@ export function meteoSnapshot(dailyData: Record<string, DailyData>, time: string
   }
   return snapshot;
 }
+
+/** Marca del eje de luz: lux tal cual por debajo de 1000, "1,5k" hasta 10k, "25k" encima. */
+export function formatLuxTick(lux: number): string {
+  if (Math.abs(lux) < 1000) return String(Math.round(lux));
+  const thousands = lux / 1000;
+  const digits = Math.abs(lux) < 10000 ? 1 : 0;
+  return `${thousands.toLocaleString("es-ES", { maximumFractionDigits: digits })}k`;
+}
