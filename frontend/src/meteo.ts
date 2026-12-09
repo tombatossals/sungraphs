@@ -4,6 +4,12 @@ import { nearestLabelIndex } from "./components/chartMarker";
 /** Dispositivo de la estación meteorológica; sus samples llegan como `meteo1-<sample>`. */
 export const METEO_DEVICE = "meteo1";
 const PREFIX = `${METEO_DEVICE}-`;
+const SLOT_SECONDS = 600;
+
+function slotLabel(epochSeconds: number): string {
+  const date = new Date(epochSeconds * 1000);
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
 
 function meteoEntries(dailyData: Record<string, DailyData>) {
   return Object.entries(dailyData).filter(([key]) => key.startsWith(PREFIX));
@@ -29,8 +35,17 @@ export function meteoTimeline(dailyData: Record<string, DailyData>): { timestamp
       if (!isoBySlot.has(timestamp)) isoBySlot.set(timestamp, interval.iso_time);
     }
   }
-  const timestamps = Array.from(isoBySlot.keys()).sort((a, b) => Number(a) - Number(b));
-  return { timestamps, labels: timestamps.map(ts => isoBySlot.get(ts)?.slice(11, 16) ?? "") };
+  const present = Array.from(isoBySlot.keys()).map(Number).sort((a, b) => a - b);
+  // Se rellenan los tramos de 10 min que faltan (colector parado): así las
+  // gráficas muestran un hueco en vez de unir los puntos de ambos lados.
+  const timestamps: string[] = [];
+  for (let i = 0; i < present.length; i++) {
+    timestamps.push(String(present[i]));
+    for (let ts = present[i] + SLOT_SECONDS; i + 1 < present.length && ts < present[i + 1]; ts += SLOT_SECONDS) {
+      timestamps.push(String(ts));
+    }
+  }
+  return { timestamps, labels: timestamps.map(ts => isoBySlot.get(ts)?.slice(11, 16) ?? slotLabel(Number(ts))) };
 }
 
 export function meteoSeries(

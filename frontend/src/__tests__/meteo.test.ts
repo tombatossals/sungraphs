@@ -93,6 +93,24 @@ describe("meteoTimeline / meteoSeries", () => {
   });
 });
 
+describe("meteoTimeline with missing slots", () => {
+  it("fills missing 10-minute slots so charts show a gap", () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 9, h, m).getTime() / 1000;
+    const data = {
+      "meteo1-temperatura": {
+        date: "2026-12-09",
+        intervals: {
+          [String(at(10, 0))]: { iso_time: "2026-12-09T10:00:00", value: 14 },
+          [String(at(10, 30))]: { iso_time: "2026-12-09T10:30:00", value: 16 },
+        },
+      },
+    };
+    const { timestamps, labels } = meteoTimeline(data);
+    expect(labels).toEqual(["10:00", "10:10", "10:20", "10:30"]);
+    expect(meteoSeries(data, "temperatura", timestamps)).toEqual([14, null, null, 16]);
+  });
+});
+
 describe("meteoSnapshot", () => {
   const data = {
     "meteo1-temperatura": series({ "10:00": 14, "10:10": 15.1, "10:20": 16 }),
