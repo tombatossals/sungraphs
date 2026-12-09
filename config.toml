@@ -132,6 +132,81 @@ label = "Aires acondicionados"
 em_id = 2
 digits = 1
 
+# Estación Ecowitt WS90: la decodifica el script meteo.js de la BLU Gateway
+# (repo shelly, 192.168.5.98/meteo.js). Viento en m/s; lluvia = acumulado bruto.
+[[devices]]
+id = "meteo1"
+type = "shelly_meteo"
+label = "Estación meteorológica"
+url = "http://192.168.5.98/script/1/meteo"
+max_age_seconds = 300
+
+[[devices.samples]]
+id = "temperatura"
+label = "Temperatura"
+field = "temperature"
+digits = 1
+
+[[devices.samples]]
+id = "humedad"
+label = "Humedad"
+field = "humidity"
+digits = 0
+
+[[devices.samples]]
+id = "rocio"
+label = "Punto de rocío"
+field = "dew_point"
+digits = 1
+
+[[devices.samples]]
+id = "presion"
+label = "Presión"
+field = "pressure"
+digits = 1
+
+[[devices.samples]]
+id = "viento"
+label = "Viento medio"
+field = "wind_10min.avg"
+digits = 1
+
+[[devices.samples]]
+id = "racha"
+label = "Racha máxima"
+field = "wind_10min.gust_max"
+digits = 1
+
+[[devices.samples]]
+id = "direccion"
+label = "Dirección del viento"
+field = "wind_direction"
+digits = 0
+
+[[devices.samples]]
+id = "lluvia"
+label = "Lluvia acumulada"
+field = "precipitation"
+digits = 1
+
+[[devices.samples]]
+id = "luz"
+label = "Luz"
+field = "illuminance"
+digits = 0
+
+[[devices.samples]]
+id = "uv"
+label = "UV"
+field = "uv"
+digits = 1
+
+[[devices.samples]]
+id = "bateria"
+label = "Batería estación"
+field = "battery"
+digits = 0
+
 # Cámara que enfoca a las placas (snapshot.py). La URL, con usuario y
 # contraseña, va en camera.local.toml (no versionado):
 #   [camera]

@@ -4,6 +4,7 @@ import InverterStats from "./components/InverterStats";
 import VictronStats from "./components/VictronStats";
 import EnergyFlowChart from "./components/EnergyFlowChart";
 import CameraTimelapse from "./components/CameraTimelapse";
+import MeteoPanel from "./components/MeteoPanel";
 import { useSolarData } from "./useSolarData";
 import { productionBreakdownAt } from "./production";
 import { useCallback, useState } from "react";
@@ -50,6 +51,7 @@ export default function App() {
           <VictronStats dailyData={dailyData} metadata={metadata} />
         )}
         <EnergyFlowChart dailyData={dailyData} metadata={metadata} markerTime={markerTime} />
+        <MeteoPanel dailyData={dailyData} markerTime={markerTime} />
       </div>
     </>
   );

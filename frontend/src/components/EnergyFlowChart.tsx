@@ -13,6 +13,7 @@ import {
 import type { DailyData, Interval, SolarMetadata } from "../types";
 import { createLineChartOptions } from "./chartTheme";
 import { nearestLabelIndex, timeMarkerPlugin } from "./chartMarker";
+import { hasMeteo, meteoSeries } from "../meteo";
 
 ChartJS.register(
   CategoryScale,
@@ -54,6 +55,19 @@ const CONSUMPTION_METRICS: Metric[] = [
   { id: "shelly1-criticas", label: "Cargas críticas", color: "#e67e22", kind: "consumption", getValue: getVictronValue },
   { id: "shelly1-secundarias", label: "Cargas secundarias", color: "#9b59b6", kind: "consumption", getValue: getVictronValue },
   { id: "shelly1-aac", label: "Aires acondicionados", color: "#1e8449", kind: "consumption", getValue: getVictronValue },
+];
+
+interface Overlay {
+  sampleId: string;
+  label: string;
+  color: string;
+  unit: "°C" | "lux";
+  axis: "yTemp" | "yLux";
+}
+
+const PRODUCTION_OVERLAYS: Overlay[] = [
+  { sampleId: "temperatura", label: "Temperatura", color: "#e11d48", unit: "°C", axis: "yTemp" },
+  { sampleId: "luz", label: "Luz", color: "#eab308", unit: "lux", axis: "yLux" },
 ];
 
 const PRODUCTION_DEVICE_TYPES = new Set(["apsystems", "goodwe_sems"]);
@@ -175,7 +189,7 @@ function getLabels(dailyData: Record<string, DailyData>, metrics: Metric[], time
   });
 }
 
-function createOptions(title: string, markerIndex = -1): ChartOptions<"line"> {
+function createOptions(title: string, markerIndex = -1, overlays: Overlay[] = []): ChartOptions<"line"> {
   const baseOptions = createLineChartOptions();
   const textColor = readCssVar("--chart-text", "#647081");
   const isSmallScreen = typeof window !== "undefined" && window.innerWidth < 640;
@@ -205,7 +219,12 @@ function createOptions(title: string, markerIndex = -1): ChartOptions<"line"> {
             return items[0]?.label ? `${title} · ${items[0].label}` : title;
           },
           label(ctx) {
-            return ` ${ctx.dataset.label}: ${formatWatts(ctx.parsed.y as number | null)}`;
+            const value = ctx.parsed.y as number | null;
+            const overlay = overlays.find(item => item.axis === (ctx.dataset as { yAxisID?: string }).yAxisID);
+            const text = overlay
+              ? value === null ? "—" : `${value.toLocaleString("es-ES", { maximumFractionDigits: 1 })} ${overlay.unit}`
+              : formatWatts(value);
+            return ` ${ctx.dataset.label}: ${text}`;
           },
         },
       },
@@ -237,6 +256,18 @@ function createOptions(title: string, markerIndex = -1): ChartOptions<"line"> {
           color: undefined,
         },
       },
+      ...Object.fromEntries(overlays.map(overlay => [overlay.axis, {
+        position: "right" as const,
+        grid: { display: false },
+        ticks: {
+          color: overlay.color,
+          padding: 6,
+          font: { size: 10 },
+          callback(value: string | number) {
+            return overlay.unit === "lux" ? `${Math.round(Number(value) / 1000)}k` : `${value}°`;
+          },
+        },
+      }])),
     },
   };
 }
@@ -247,12 +278,14 @@ function ChartBlock({
   metadata,
   title,
   markerTime = null,
+  overlays = [],
 }: {
   dailyData: Record<string, DailyData>;
   metrics: Metric[];
   metadata: SolarMetadata | null;
   title: string;
   markerTime?: string | null;
+  overlays?: Overlay[];
 }) {
   const { sortedTimestamps, series } = buildSeries(dailyData, metrics);
 
@@ -288,14 +321,32 @@ function ChartBlock({
       };
     }),
   };
+  // Las series meteo se alinean a los tramos de producción: no amplían el eje X.
+  const activeOverlays = overlays.filter(overlay =>
+    meteoSeries(dailyData, overlay.sampleId, sortedTimestamps).some(value => value !== null),
+  );
+  const overlayDatasets = activeOverlays.map(overlay => ({
+    label: overlay.label,
+    data: meteoSeries(dailyData, overlay.sampleId, sortedTimestamps),
+    yAxisID: overlay.axis,
+    borderColor: overlay.color,
+    backgroundColor: overlay.color,
+    borderDash: [4, 4],
+    tension: 0.28,
+    pointRadius: 0,
+    pointHitRadius: 8,
+    borderWidth: 1.5,
+    fill: false,
+  }));
+  const data = { ...chartData, datasets: [...chartData.datasets, ...overlayDatasets] };
 
   return (
     <div className="rounded border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
       <h3 className="text-sm font-semibold" style={{ color: "var(--text-h)" }}>{title}</h3>
       <div className="mt-2" style={{ height: "18rem" }}>
         <Line
-          data={chartData}
-          options={createOptions(title, markerTime ? nearestLabelIndex(labels, markerTime) : -1)}
+          data={data}
+          options={createOptions(title, markerTime ? nearestLabelIndex(labels, markerTime) : -1, activeOverlays)}
         />
       </div>
     </div>
@@ -322,6 +373,7 @@ export default function EnergyFlowChart({ dailyData, metadata, markerTime = null
           metadata={metadata}
           title="Producción"
           markerTime={markerTime}
+          overlays={hasMeteo(dailyData) ? PRODUCTION_OVERLAYS : []}
         />
         <ChartBlock
           dailyData={dailyData}

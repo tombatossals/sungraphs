@@ -171,7 +171,7 @@ def save_metadata():
         }
         if device["type"] == "victron":
             samples = device.get("samples", DEFAULT_VICTRON_SAMPLES)
-        elif device["type"] == "shelly_em":
+        elif device["type"] in ("shelly_em", "shelly_meteo"):
             samples = device.get("samples", [])
         else:
             samples = None
@@ -825,6 +825,67 @@ async def collect_shelly_em(name, device_config, slot):
         save_json(filepath, data)
 
 
+class StaleReadingError(Exception):
+    """La estación no ha refrescado el dato a tiempo."""
+
+
+def get_meteo_value(payload, sample, max_age=300):
+    field = sample["field"]
+    if field.startswith("wind_10min."):
+        window = payload.get("wind_10min") or {}
+        if not window.get("n"):
+            raise StaleReadingError("Sin muestras de viento en la ventana de 10 min")
+        raw = window.get(field.split(".", 1)[1])
+    else:
+        reading = (payload.get("values") or {}).get(field)
+        if not isinstance(reading, dict):
+            return None
+        age = payload["now"] - reading.get("ts", 0)
+        if age > max_age:
+            raise StaleReadingError(f"{field}: dato de hace {age} s")
+        raw = reading.get("v")
+
+    value = to_float(raw)
+    if value is None:
+        return None
+    return round_optional(value * sample.get("multiplier", 1), sample.get("digits", 1))
+
+
+def fetch_meteo_payload(device_config):
+    timeout = device_config.get("http_timeout", 5)
+    with urlopen(Request(device_config["url"]), timeout=timeout) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+async def collect_shelly_meteo(name, device_config, slot):
+    max_age = device_config.get("max_age_seconds", 300)
+    try:
+        payload = await asyncio.to_thread(fetch_meteo_payload, device_config)
+        fetch_error = None
+    except Exception as exc:
+        payload = None
+        fetch_error = exc
+
+    for sample in device_config.get("samples", []):
+        sample_id = sample["id"]
+        filepath = get_filepath(f"{name}-{sample_id}")
+        data = load_or_create_json(filepath)
+        interval = {"iso_time": datetime.fromtimestamp(int(slot)).isoformat()}
+        data["intervals"][slot] = interval
+
+        try:
+            if payload is None:
+                raise fetch_error
+            value = get_meteo_value(payload, sample, max_age)
+            if value is None:
+                raise KeyError(f"Missing meteo field {sample['field']}")
+            interval["value"] = value
+        except Exception as exc:
+            mark_error(interval, exc)
+
+        save_json(filepath, data)
+
+
 def get_first_goodwe_inverter(sems_data):
     inverters = sems_data.get("inverter", [])
     if isinstance(inverters, list) and inverters:
@@ -1191,6 +1252,8 @@ async def main():
                 await collect_victron_device(name, device_config, slot)
             elif device_type == "shelly_em":
                 await collect_shelly_em(name, device_config, slot)
+            elif device_type == "shelly_meteo":
+                await collect_shelly_meteo(name, device_config, slot)
             else:
                 raise ValueError(f"Unsupported device type: {device_type}")
         except (Exception, SystemExit) as exc:

@@ -53,6 +53,15 @@ class TestGetExpectedDeviceIds(unittest.TestCase):
             ["goodwe1", "victron1-fv", "victron1-consumo"],
         )
 
+    def test_expands_meteo_samples(self):
+        metadata = {
+            "devices": [
+                {"id": "meteo1", "type": "shelly_meteo", "samples": [{"id": "temperatura"}]},
+            ]
+        }
+
+        self.assertEqual(get_expected_device_ids(metadata), ["meteo1-temperatura"])
+
 
 class TestBuildDailyBundle(unittest.TestCase):
     def test_builds_daily_bundle_ordered_by_metadata(self):
