@@ -103,18 +103,18 @@ function lineDataset(label: string, data: (number | null)[], color: string, dash
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
-      <h3 className="text-sm font-semibold" style={{ color: "var(--text-h)" }}>{title}</h3>
-      <div className="mt-2" style={{ height: "12rem" }}>{children}</div>
+    <div className="min-w-0">
+      <h3 className="text-xs font-semibold" style={{ color: "var(--text-h)" }}>{title}</h3>
+      <div className="mt-1" style={{ height: "9rem" }}>{children}</div>
     </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col">
-      <span className="text-[11px] uppercase tracking-wider" style={{ color: "var(--text-soft)" }}>{label}</span>
-      <span className="text-base font-semibold" style={{ color: "var(--text-h)" }}>{value}</span>
+    <div className="flex w-full flex-col rounded bg-[color:var(--panel)] px-2 py-1.5">
+      <span className="text-[10px] uppercase tracking-wider" style={{ color: "var(--text-soft)" }}>{label}</span>
+      <span className="text-sm font-semibold" style={{ color: "var(--text-h)" }}>{value}</span>
     </div>
   );
 }
@@ -160,12 +160,12 @@ export default function MeteoPanel({ dailyData, markerTime = null }: Props) {
     : `${formatNumber(msToKmh(snapshot.viento), 0, "km/h")}${snapshot.direccion == null ? "" : ` ${compassPoint(snapshot.direccion)}`}`;
 
   return (
-    <div className="flex flex-col gap-y-3">
+    <div className="flex flex-col gap-y-2 rounded border border-[color:var(--border)] bg-[color:var(--panel-muted)] p-3">
       <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--text-soft)" }}>
         Meteo{snapshot ? ` · ${snapshot.time}` : ""}
       </h2>
       {snapshot && (
-        <div className="flex flex-wrap gap-x-8 gap-y-2 rounded border border-[color:var(--border)] bg-[color:var(--panel)] p-4">
+        <div className="grid w-full grid-cols-3 gap-2 sm:grid-cols-6">
           <Stat label="Temperatura" value={formatNumber(snapshot.temperatura, 1, "°C")} />
           <Stat label="Humedad" value={formatNumber(snapshot.humedad, 0, "%")} />
           <Stat label="Viento" value={windText} />
