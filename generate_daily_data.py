@@ -60,6 +60,9 @@ def load_metadata() -> dict[str, Any] | None:
     return load_json(METADATA_FILE)
 
 
+SAMPLED_DEVICE_TYPES = ("victron", "shelly_em", "shelly_meteo")
+
+
 def get_expected_device_ids(metadata: dict[str, Any] | None) -> list[str]:
     if not metadata:
         return []
@@ -71,7 +74,7 @@ def get_expected_device_ids(metadata: dict[str, Any] | None) -> list[str]:
         if not isinstance(device_id, str):
             continue
 
-        if device_type in ("victron", "shelly_em"):
+        if device_type in SAMPLED_DEVICE_TYPES:
             for sample in device.get("samples", []):
                 sample_id = sample.get("id")
                 if isinstance(sample_id, str):
