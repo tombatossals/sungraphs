@@ -133,3 +133,63 @@ export function formatLuxTick(lux: number): string {
   const digits = Math.abs(lux) < 10000 ? 1 : 0;
   return `${thousands.toLocaleString("es-ES", { maximumFractionDigits: digits })}k`;
 }
+
+/** Las `count` fechas "YYYY-MM-DD" que terminan en `date` (incluida), en orden ascendente. */
+export function lastDays(date: string, count: number): string[] {
+  const [year, month, day] = date.split("-").map(Number);
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(year, month - 1, day - (count - 1 - i));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+}
+
+/** Todos los tramos de 10 min del día local `date` (00:00 → 23:50), como epoch en texto. */
+export function daySlots(date: string): string[] {
+  const [year, month, day] = date.split("-").map(Number);
+  const start = new Date(year, month - 1, day).getTime() / 1000;
+  const end = new Date(year, month - 1, day + 1).getTime() / 1000;
+  const slots: string[] = [];
+  for (let ts = start; ts < end; ts += SLOT_SECONDS) slots.push(String(ts));
+  return slots;
+}
+
+export function slotTime(timestamp: string): string {
+  return slotLabel(Number(timestamp));
+}
+
+type Reducer = "mean" | "max" | "sum";
+
+function reduceGroup(values: (number | null)[], mode: Reducer): number | null {
+  const present = values.filter((value): value is number => value !== null);
+  if (present.length === 0) return null;
+  if (mode === "max") return Math.max(...present);
+  const sum = present.reduce((a, b) => a + b, 0);
+  return mode === "sum" ? sum : sum / present.length;
+}
+
+/** Agrupa la serie en bloques consecutivos de los tamaños dados; un bloque sin datos queda null. */
+export function groupSeries(values: (number | null)[], sizes: number[], mode: Reducer): (number | null)[] {
+  const result: (number | null)[] = [];
+  let offset = 0;
+  for (const size of sizes) {
+    result.push(reduceGroup(values.slice(offset, offset + size), mode));
+    offset += size;
+  }
+  return result;
+}
+
+/** Bloques de `size` elementos (el último puede ser más corto). */
+export function chunkSizes(length: number, size: number): number[] {
+  return Array.from({ length: Math.ceil(length / size) }, (_, i) => Math.min(size, length - i * size));
+}
+
+/** Une los datos meteo de varios días en un único registro por sample. */
+export function mergeMeteoDays(days: Record<string, DailyData>[]): Record<string, DailyData> {
+  const merged: Record<string, DailyData> = {};
+  for (const day of days) {
+    for (const [key, daily] of meteoEntries(day)) {
+      merged[key] = { date: merged[key]?.date ?? daily.date, intervals: { ...merged[key]?.intervals, ...daily.intervals } };
+    }
+  }
+  return merged;
+}

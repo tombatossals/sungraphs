@@ -10,6 +10,12 @@ import {
   meteoTimeline,
   msToKmh,
   rainIncrements,
+  lastDays,
+  daySlots,
+  slotTime,
+  groupSeries,
+  chunkSizes,
+  mergeMeteoDays,
 } from "../meteo";
 
 function series(values: Record<string, number | null>, date = "2026-12-09"): DailyData {
@@ -146,5 +152,48 @@ describe("formatLuxTick", () => {
     expect(formatLuxTick(1500)).toBe("1,5k");
     expect(formatLuxTick(2000)).toBe("2k");
     expect(formatLuxTick(25000)).toBe("25k");
+  });
+});
+
+describe("lastDays", () => {
+  it("returns the week ending at the date, crossing month boundaries", () => {
+    expect(lastDays("2026-12-03", 7)).toEqual([
+      "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03",
+    ]);
+  });
+});
+
+describe("daySlots", () => {
+  it("covers the whole local day in 10-minute slots", () => {
+    const slots = daySlots("2026-12-09");
+    expect(slots).toHaveLength(144);
+    expect(slotTime(slots[0])).toBe("00:00");
+    expect(slotTime(slots[143])).toBe("23:50");
+  });
+});
+
+describe("groupSeries", () => {
+  it("reduces each block by mean, max or sum and leaves empty blocks as null", () => {
+    const values = [1, 3, null, null, 5, null];
+    expect(groupSeries(values, [2, 2, 2], "mean")).toEqual([2, null, 5]);
+    expect(groupSeries(values, [2, 2, 2], "max")).toEqual([3, null, 5]);
+    expect(groupSeries(values, [3, 3], "sum")).toEqual([4, 5]);
+  });
+
+  it("chunkSizes splits a length into fixed blocks", () => {
+    expect(chunkSizes(14, 6)).toEqual([6, 6, 2]);
+  });
+});
+
+describe("mergeMeteoDays", () => {
+  it("joins the intervals of several days per sample and ignores other devices", () => {
+    const a = { "meteo1-temperatura": { date: "a", intervals: { "1": { iso_time: "x", value: 1 } } } };
+    const b = {
+      "meteo1-temperatura": { date: "b", intervals: { "2": { iso_time: "y", value: 2 } } },
+      "apsystems1": { date: "b", intervals: {} },
+    };
+    const merged = mergeMeteoDays([a, b]);
+    expect(Object.keys(merged)).toEqual(["meteo1-temperatura"]);
+    expect(Object.keys(merged["meteo1-temperatura"].intervals)).toEqual(["1", "2"]);
   });
 });

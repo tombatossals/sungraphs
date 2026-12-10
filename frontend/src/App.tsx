@@ -32,6 +32,7 @@ export default function App() {
     <>
       <Header />
       <div className="w-4/5 mx-auto flex flex-col gap-y-2 pb-6">
+        <MeteoPanel dailyData={dailyData} date={date} markerTime={markerTime} />
         {historyLoading ? (
           <p className="p-4 text-center text-sm text-[color:var(--text-soft)]">Cargando...</p>
         ) : historyError ? (
@@ -51,7 +52,6 @@ export default function App() {
           <VictronStats dailyData={dailyData} metadata={metadata} />
         )}
         <EnergyFlowChart dailyData={dailyData} metadata={metadata} markerTime={markerTime} />
-        <MeteoPanel dailyData={dailyData} markerTime={markerTime} />
       </div>
     </>
   );
