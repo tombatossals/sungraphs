@@ -863,6 +863,12 @@
       "temperature": 26.0,
       "status": 5,
       "sems_time": "2026-12-11T16:39:00"
+    },
+    "1797004200": {
+      "iso_time": "2026-12-11T16:50:00",
+      "error": true,
+      "error_type": "ConnectionError",
+      "error_message": "HTTPSConnectionPool(host='eu-semsplus.goodwe.com', port=443): Max retries exceeded with url: /web/sems/sems-user/api/v1/auth/cross-login (Caused by NameResolutionError(\"HTTPSConnection(host='eu-semsplus.goodwe.com', port=443): Failed to resolve 'eu-semsplus.goodwe.com' ([Errno -3] Temporary failure in name resolution)\"))"
     }
   }
 }
